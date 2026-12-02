@@ -1,15 +1,17 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { Switch, MemoryRouter } from 'react-router-dom';
-import React from 'react';
+import { act, render, screen } from '@testing-library/react';
+import { createMemoryHistory } from 'history';
+import { Switch, MemoryRouter, Router } from 'react-router-dom';
+import React, { useEffect } from 'react';
 import { buildRoutes } from '../dashboard-routes-utils';
 import type { DashboardDecoratorsType } from '../dashboard-routes-utils';
-import type { RoutesObject } from '../../routes';
+import { DASHBOARD_ADMIN_ROUTES, RoutesObject } from '../../routes';
+import { ENV } from '../../utils/env';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 const identity = (C: React.ComponentType<any>) => C;
 
 const baseDecorators: DashboardDecoratorsType = {
+  withAdminPermissions: identity,
   withProductRolesMap: identity,
   withSelectedProduct: identity,
   withSelectedProductRoles: identity,
@@ -92,6 +94,7 @@ describe('buildRoutes', () => {
   it('applies withProductRolesMap decorator when the route opt-in flag is set', () => {
     const withProductRolesMap = vi.fn().mockImplementation(identity);
     const customDecorators: DashboardDecoratorsType = {
+      withAdminPermissions: identity,
       withProductRolesMap,
       withSelectedProduct: identity,
       withSelectedProductRoles: identity,
@@ -113,5 +116,47 @@ describe('buildRoutes', () => {
     );
 
     expect(withProductRolesMap).toHaveBeenCalled();
+  });
+
+  it.each([
+    ENV.ROUTES.ADMIN_SEARCH,
+    ENV.ROUTES.ADMIN_ONBOARDINGS,
+    ENV.ROUTES.ADMIN_REQUEST_DETAIL.replace(':tokenId', 'token-1'),
+    `${ENV.ROUTES.ADMIN_SEARCH}/party-2`,
+  ])('reloads admin permissions on each entry to %s and when returning from detail', (path) => {
+    const loadPermissions = vi.fn();
+    const decorators: DashboardDecoratorsType = {
+      ...baseDecorators,
+      withAdminPermissions: (Component) => {
+        const WithPermissions = () => {
+          useEffect(() => {
+            loadPermissions();
+          }, []);
+          return <Component />;
+        };
+        return WithPermissions;
+      },
+    };
+    const routes = Object.fromEntries(
+      Object.entries(DASHBOARD_ADMIN_ROUTES.DASHBOARD_ADMIN.subRoutes!).map(([key, route]) => [
+        key,
+        { ...route, component: SimplePage },
+      ])
+    );
+    const history = createMemoryHistory({ initialEntries: [path] });
+
+    render(
+      <Router history={history}>
+        <RoutesWrapper decorators={decorators} routes={routes} />
+      </Router>
+    );
+    expect(loadPermissions).toHaveBeenCalledTimes(1);
+
+    act(() => history.push(`${ENV.ROUTES.ADMIN_ONBOARDINGS}/party-1`));
+    expect(screen.getByTestId('simple-page')).toBeInTheDocument();
+    expect(loadPermissions).toHaveBeenCalledTimes(2);
+
+    act(() => history.goBack());
+    expect(loadPermissions).toHaveBeenCalledTimes(3);
   });
 });

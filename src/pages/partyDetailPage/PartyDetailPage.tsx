@@ -30,7 +30,9 @@ import AdminPartyInfo from './components/AdminPartyInfo';
 import PartyProductRow from './components/PartyProductRow';
 
 const PartyDetailPage = () => {
-  const [openBackofficeNotIntegratedModal, setOpenBackofficeNotIntegratedModal] = useState(false);
+  const [backofficeNotIntegratedProductName, setBackofficeNotIntegratedProductName] = useState<
+    string | null
+  >(null);
   const [partyDetail, setPartyDetail] = useState<Party | null>(null);
 
   const history = useHistory();
@@ -153,7 +155,9 @@ const PartyDetailPage = () => {
                           uniqueRoles={uniqueRoles}
                           onProductClick={handleOnboardedProductClick}
                           onBackofficeNotIntegrated={() =>
-                            setOpenBackofficeNotIntegratedModal(true)
+                            setBackofficeNotIntegratedProductName(
+                              getProductTitle(onboardedProduct, productFromConfiguration)
+                            )
                           }
                         />
                       );
@@ -162,9 +166,9 @@ const PartyDetailPage = () => {
                 </Table>
               </TableContainer>
               <BackofficeNotIntegratedModal
-                open={openBackofficeNotIntegratedModal}
-                productName={activeProduct?.title ?? ''}
-                onClose={() => setOpenBackofficeNotIntegratedModal(false)}
+                open={backofficeNotIntegratedProductName !== null}
+                productName={backofficeNotIntegratedProductName ?? ''}
+                onClose={() => setBackofficeNotIntegratedProductName(null)}
               />
               <SessionModalInteropProduct
                 open={openInteropModal}
