@@ -86,6 +86,7 @@ const App = ({
   ));
 
   const decorators: DashboardDecoratorsType = {
+    withAdminPermissions: (WrappedComponent) => WrappedComponent,
     withProductRolesMap:
       (
         WrappedComponent: React.ComponentType<{

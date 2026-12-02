@@ -15,6 +15,7 @@ export type RouteConfig = {
   exact?: boolean;
   subRoutes?: RoutesObject;
   component?: React.ComponentType<any>;
+  withAdminPermissions?: boolean;
 };
 
 const buildRedirectToBasePath = (basePath: string): RoutesObject => ({
@@ -43,26 +44,31 @@ export const DASHBOARD_ADMIN_ROUTES: RoutesObject = {
         path: `${ENV.ROUTES.ADMIN_SEARCH}`,
         exact: true,
         component: AdminPage,
+        withAdminPermissions: true,
       },
       DASHBOARD_ADMIN_SEARCH_DETAIL: {
         path: `${ENV.ROUTES.ADMIN_SEARCH_DETAIL}`,
         exact: true,
         component: PartyDetailPage,
+        withAdminPermissions: true,
       },
       DASHBOARD_ONBOARDING_REQUESTS: {
         path: `${ENV.ROUTES.ADMIN_REQUEST_DETAIL}`,
         exact: true,
         component: DashboardRequest,
+        withAdminPermissions: true,
       },
       DASHBOARD_ONBOARDINGS: {
         path: `${ENV.ROUTES.ADMIN_ONBOARDINGS}`,
         exact: true,
         component: OnboardingsPage,
+        withAdminPermissions: true,
       },
       DASHBOARD_ONBOARDINGS_DETAIL: {
         path: `${ENV.ROUTES.ADMIN_ONBOARDINGS_DETAIL}`,
         exact: true,
         component: PartyDetailPage,
+        withAdminPermissions: true,
       },
       ...buildRedirectToBasePath(ENV.ROUTES.ADMIN_SEARCH),
     },

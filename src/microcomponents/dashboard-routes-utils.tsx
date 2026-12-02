@@ -20,9 +20,10 @@ export type DashboardMicrocomponentsProps = {
 };
 
 export type DashboardDecoratorsType = {
-  withProductRolesMap: (WrappedComponent: React.ComponentType<any>) => React.ComponentType<any>;
-  withSelectedProduct: (WrappedComponent: React.ComponentType<any>) => React.ComponentType<any>;
-  withSelectedProductRoles: (
+  withAdminPermissions: (WrappedComponent: React.ComponentType<any>) => React.ComponentType<any>;
+  withProductRolesMap?: (WrappedComponent: React.ComponentType<any>) => React.ComponentType<any>;
+  withSelectedProduct?: (WrappedComponent: React.ComponentType<any>) => React.ComponentType<any>;
+  withSelectedProductRoles?: (
     WrappedComponent: React.ComponentType<any>
   ) => React.ComponentType<any>;
 };
@@ -31,7 +32,12 @@ const reduceDecorators = (
   decorators: DashboardDecoratorsType,
   route: RouteConfig
 ): ((WrappedComponent: React.ComponentType<any>) => React.ComponentType<any>) =>
-  ['withProductRolesMap', 'withSelectedProductRoles', 'withSelectedProduct'].reduce(
+  [
+    'withAdminPermissions',
+    'withProductRolesMap',
+    'withSelectedProductRoles',
+    'withSelectedProduct',
+  ].reduce(
     (out, decorator) =>
       (route as any)[decorator]
         ? (WrappedComponent: React.ComponentType<any>) =>
