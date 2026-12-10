@@ -40,7 +40,9 @@ Without `yarn generate`, `tsc` and many tests fail with missing-module errors. R
 - This app is a federated remote: `./RoutingAdmin` is the exposed module; changing its props/contract affects the host dashboard. Shared dependency versions are derived from `package.json`, `@pagopa/mui-italia` and `@pagopa/selfcare-common-frontend` in `vite.config.ts`.
 - `vitest.config.ts` excludes `src/api/**`, `src/locale/**` and `src/services/__mocks__/**` from tests and coverage.
 - Tests use real Italian translations via `src/i18n-test-setup.ts`.
-- Routing uses React Router v5; do not use v6 APIs.
+- Routing uses React Router v7 APIs from `react-router`. The dashboard host
+  supplies the router context; do not add a nested `Router`. Admin routes are
+  relative to either the dashboard mount or the onboarding-request mount.
 - Prettier: 100 cols, single quotes, semicolons, trailing commas `es5`.
 
 # Ponytail, lazy senior dev mode
