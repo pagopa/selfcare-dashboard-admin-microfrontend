@@ -21,6 +21,10 @@ SelfCare dashboard admin microfrontend (PagoPA): React 18 + TypeScript, built wi
 - `src/redux` – Redux Toolkit store; `src/utils` (constants, `env.ts`, helpers).
 - `src/locale` – i18next translations; only Italian (`it.ts`) exists and is registered into the host i18n via `configureI18n` in `locale-utils.ts`. Every user-facing string must go through `t()`.
 - Shared auth/session/error handling comes from `@pagopa/selfcare-common-frontend`.
+- The host provides React Router v7 context. Choose relative route bases from
+  the matched host mount, and preserve decorated page identities across query
+  navigation. The standalone entry passes its store to `HistoryRouter` to bridge
+  history blocking to the shared unload-confirmation modal.
 
 ## Environment and mocks
 

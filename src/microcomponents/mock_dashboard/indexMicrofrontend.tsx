@@ -40,7 +40,7 @@ const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
   <React.StrictMode>
     <Provider store={store}>
-      <HistoryRouter history={history}>
+      <HistoryRouter history={history} store={store}>
         <ThemeProvider theme={theme}>
           <CssBaseline />
           <Routes>
@@ -50,10 +50,7 @@ root.render(
               path={`${ENV.ROUTES.ADMIN_REQUEST_DETAIL}/*`}
               element={<App AppRouting={(window as any).AppRouting} store={store} />}
             />
-            <Route
-              path="*"
-              element={<Navigate to={ENV.ROUTES.ADMIN_SEARCH} replace />}
-            />
+            <Route path="*" element={<Navigate to={ENV.ROUTES.ADMIN_SEARCH} replace />} />
           </Routes>
         </ThemeProvider>
       </HistoryRouter>

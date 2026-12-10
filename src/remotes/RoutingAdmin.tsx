@@ -1,4 +1,5 @@
-import { matchPath, Routes, useLocation } from 'react-router';
+import { useContext, useMemo } from 'react';
+import { matchPath, Routes, UNSAFE_RouteContext } from 'react-router';
 import { DASHBOARD_ADMIN_ROUTES, RoutesObject } from '../routes';
 import {
   buildRoutes,
@@ -15,18 +16,22 @@ const RoutingAdmin = ({
   decorators,
   CONFIG,
 }: DashboardMicrofrontendPageProps) => {
-  const { pathname } = useLocation();
+  const { matches } = useContext(UNSAFE_RouteContext);
+  const mountPath = matches[matches.length - 1]?.pathnameBase ?? '';
   const adminRoutes = DASHBOARD_ADMIN_ROUTES.DASHBOARD_ADMIN.subRoutes;
 
   if (!adminRoutes) {
     throw new Error('Admin routes are not configured');
   }
 
-  const isRequestDetail =
-    matchPath(ENV.ROUTES.ADMIN_REQUEST_DETAIL, pathname) !== null;
-  const routes: RoutesObject = isRequestDetail
-    ? { DASHBOARD_ONBOARDING_REQUESTS: adminRoutes.DASHBOARD_ONBOARDING_REQUESTS }
-    : adminRoutes;
+  const isRequestDetail = matchPath(ENV.ROUTES.ADMIN_REQUEST_DETAIL, mountPath) !== null;
+  const routes = useMemo<RoutesObject>(
+    () =>
+      isRequestDetail
+        ? { DASHBOARD_ONBOARDING_REQUESTS: adminRoutes.DASHBOARD_ONBOARDING_REQUESTS }
+        : adminRoutes,
+    [adminRoutes, isRequestDetail]
+  );
   const basePath = isRequestDetail ? ENV.ROUTES.ADMIN_REQUEST_DETAIL : ENV.ROUTES.ADMIN;
 
   return (
