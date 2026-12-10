@@ -7,7 +7,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { storageUserOps } from '@pagopa/selfcare-common-frontend/lib/utils/storage';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { OnboardingIndexResource } from '../../api/generated/party-registry-proxy/OnboardingIndexResource';
 import BackofficeNotIntegratedModal from '../../components/BackofficeNotIntegratedModal';
 import { useFetchProducts } from '../../hooks/useFetchProducts';
@@ -26,7 +26,7 @@ const SORT_FIELD_MAP: Record<string, string> = {
 const OnboardingsPage = () => {
   const { t } = useTranslation();
   const location = useLocation();
-  const history = useHistory();
+  const history = useNavigate();
   const filters = parseFilters(location.search);
   const { products } = useFetchProducts();
   const uniqueRoles = useAppSelector((s: any) => s.adminRoles?.uniqueRoles ?? []);
@@ -95,11 +95,11 @@ const OnboardingsPage = () => {
   }, [location.search, sortModel]);
 
   const handlePageSizeChange = (newSize: number) => {
-    history.push({ pathname: location.pathname, search: serializeFilters({ ...filters, size: newSize, page: 0 }) });
+    void history({ pathname: location.pathname, search: serializeFilters({ ...filters, size: newSize, page: 0 }) });
   };
 
   const handlePageChange = (newPage: number) => {
-    history.push({ pathname: location.pathname, search: serializeFilters({ ...filters, page: newPage }) });
+    void history({ pathname: location.pathname, search: serializeFilters({ ...filters, page: newPage }) });
   };
 
   const productName =

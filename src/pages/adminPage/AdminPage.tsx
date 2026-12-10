@@ -8,7 +8,7 @@ import { storageUserOps } from '@pagopa/selfcare-common-frontend/lib/utils/stora
 import { debounce, DebouncedFunc } from 'lodash';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { SearchServiceInstitution } from '../../api/generated/party-registry-proxy/SearchServiceInstitution';
 import { useAppSelector } from '../../redux/hooks';
 import { searchInstitutionsService } from '../../services/partyRegistryProxyService';
@@ -27,7 +27,7 @@ const AdminPage = () => {
   const { t } = useTranslation();
   const addError = useErrorDispatcher();
   const addErrorRef = useRef(addError);
-  const history = useHistory();
+  const history = useNavigate();
   const uniqueRoles = useAppSelector((s: any) => s.adminRoles?.uniqueRoles ?? []);
 
   addErrorRef.current = addError;
@@ -126,11 +126,9 @@ const AdminPage = () => {
             });
             setOpen(false);
             if (newValue) {
-              history.push(
-                resolvePathVariables(ENV.ROUTES.ADMIN_SEARCH_DETAIL, {
+              void history(resolvePathVariables(ENV.ROUTES.ADMIN_SEARCH_DETAIL, {
                   partyId: newValue?.id || '',
-                })
-              );
+                }));
             }
           }}
           onInputChange={(_, newInputValue, reason) => {

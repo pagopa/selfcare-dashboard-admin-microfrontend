@@ -9,7 +9,7 @@ import { AppError } from '@pagopa/selfcare-common-frontend/lib/model/AppError';
 import { productId2ProductTitle } from '@pagopa/selfcare-common-frontend/lib/utils/productId2ProductTitle';
 import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { AvailableDocumentsResource } from '../../api/generated/onboarding/AvailableDocumentsResource';
 import { OnboardingRequestResource } from '../../model/OnboardingRequestResource';
 import {
@@ -40,8 +40,9 @@ export default function DashboardRequest() {
   const { t } = useTranslation();
   const setLoadingRetrieveOnboardingRequest = useLoading(LOADING_RETRIEVE_ONBOARDING_REQUEST);
   const addError = useErrorDispatcher();
-  const history = useHistory();
-  const location = useLocation<{ fromDashboard?: boolean }>();
+  const history = useNavigate();
+  const location = useLocation();
+  const fromDashboard = (location.state as { fromDashboard?: boolean } | null)?.fromDashboard;
 
   const [onboardingRequestData, setOnboardingRequestData] = useState<OnboardingRequestResource>();
   const [availableDocuments, setAvailableDocuments] = useState<AvailableDocumentsResource>();
@@ -204,10 +205,10 @@ export default function DashboardRequest() {
   };
 
   const goBack = () => {
-    if (location.state?.fromDashboard) {
-      history.goBack();
+    if (fromDashboard) {
+      void history(-1);
     } else {
-      history.push(ENV.ROUTES.ADMIN_ONBOARDINGS);
+      void history(ENV.ROUTES.ADMIN_ONBOARDINGS);
     }
   };
 

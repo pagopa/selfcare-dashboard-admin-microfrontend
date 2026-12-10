@@ -9,7 +9,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { storageUserOps } from '@pagopa/selfcare-common-frontend/lib/utils/storage';
 import { Trans, useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { OnboardingIndexResource } from '../../../../../api/generated/party-registry-proxy/OnboardingIndexResource';
 import GenericEnvProductModal from '../../../../../components/GenericEnvProductModal';
 import SessionModalInteropProduct from '../../../../../components/SessionModalInteropProduct';
@@ -71,7 +71,7 @@ export const renderHeaderWithTooltip = (params: any) => (
 );
 
 export const DescriptionCell = ({ params }: { params: GridRenderCellParams<OnboardingIndexResource> }) => {
-    const history = useHistory();
+    const history = useNavigate();
     const text = params.row?.description ?? '';
     const isClickable = params.row?.status === 'COMPLETED';
     const isTest = (params.row as any)?.isTest;
@@ -115,11 +115,9 @@ export const DescriptionCell = ({ params }: { params: GridRenderCellParams<Onboa
                         display: 'block',
                     }}
                     onClick={() => {
-                        history.push(
-                            resolvePathVariables(ENV.ROUTES.ADMIN_ONBOARDINGS_DETAIL, {
+                        void history(resolvePathVariables(ENV.ROUTES.ADMIN_ONBOARDINGS_DETAIL, {
                                 partyId: params.row.institutionId as string,
-                            })
-                        );
+                            }));
                     }}
                 >
                     {text}
@@ -139,7 +137,7 @@ export const ActionCell = ({
     onOpenBackofficeModal: (row: OnboardingIndexResource) => void;
 }) => {
     const { t } = useTranslation();
-    const history = useHistory();
+    const history = useNavigate();
     const { hasPermission } = usePermissions();
     const uniqueRoles = useAppSelector((s: any) => s.adminRoles?.uniqueRoles ?? []);
     const partyDetail = params.row;
@@ -201,12 +199,9 @@ export const ActionCell = ({
                         component="button"
                         endIcon={<ArrowForward />}
                         onClick={() => {
-                            history.push(
-                                resolvePathVariables(ENV.ROUTES.ADMIN_REQUEST_DETAIL, {
+                            void history(resolvePathVariables(ENV.ROUTES.ADMIN_REQUEST_DETAIL, {
                                     tokenId: params.row.onboardingId,
-                                }),
-                                { fromDashboard: true }
-                            );
+                                }), { state: { fromDashboard: true } });
                         }}
                         sx={{ color: 'primary.main', fontWeight: 'bold', mr: 2 }}
                     />
@@ -259,12 +254,12 @@ export const ActionCell = ({
 };
 
 export const RenderNoRowsOverlay = () => {
-    const history = useHistory();
+    const history = useNavigate();
     const location = useLocation();
     const { t } = useTranslation();
 
     const handleReset = () => {
-        history.push({
+        void history({
             pathname: location.pathname,
             search: '',
         });

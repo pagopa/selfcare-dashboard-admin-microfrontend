@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
-import { Switch, MemoryRouter, Router } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import Router from '../../utils/HistoryRouter';
 import React, { useEffect } from 'react';
 import { buildRoutes } from '../dashboard-routes-utils';
 import type { DashboardDecoratorsType } from '../dashboard-routes-utils';
@@ -20,16 +21,17 @@ const baseDecorators: DashboardDecoratorsType = {
 const SimplePage = () => <div data-testid="simple-page">Simple Page</div>;
 
 /**
- * buildRoutes uses useMemo internally, so it must be called inside a component.
- * This wrapper renders routes inside a Switch so React hooks rules are satisfied.
+ * The routes are rendered through React Router's route configuration.
  */
 const RoutesWrapper = ({
   decorators,
   routes,
+  basePath,
 }: {
   decorators: DashboardDecoratorsType;
   routes: RoutesObject;
-}) => <Switch>{buildRoutes(decorators, routes)}</Switch>;
+  basePath?: string;
+}) => <Routes>{buildRoutes(decorators, routes, basePath)}</Routes>;
 
 // ── buildRoutes ──────────────────────────────────────────────────────────────
 describe('buildRoutes', () => {
@@ -58,6 +60,29 @@ describe('buildRoutes', () => {
       <MemoryRouter initialEntries={['/a']}>
         <RoutesWrapper decorators={baseDecorators} routes={routes} />
       </MemoryRouter>
+    );
+
+    expect(screen.getByTestId('simple-page')).toBeInTheDocument();
+  });
+
+  it('resolves route paths relative to the supplied host base path', () => {
+    const basePath = ENV.ROUTES.ADMIN;
+    const routes: RoutesObject = {
+      ROUTE_A: { path: `${basePath}/search`, exact: true, component: SimplePage },
+    };
+    const history = createMemoryHistory({ initialEntries: [ENV.ROUTES.ADMIN_SEARCH] });
+
+    render(
+      <Router history={history}>
+        <Routes>
+          <Route
+            path={`${basePath}/*`}
+            element={
+              <RoutesWrapper decorators={baseDecorators} routes={routes} basePath={basePath} />
+            }
+          />
+        </Routes>
+      </Router>
     );
 
     expect(screen.getByTestId('simple-page')).toBeInTheDocument();
@@ -156,7 +181,7 @@ describe('buildRoutes', () => {
     expect(screen.getByTestId('simple-page')).toBeInTheDocument();
     expect(loadPermissions).toHaveBeenCalledTimes(2);
 
-    act(() => history.goBack());
+    act(() => history.go(-1));
     expect(loadPermissions).toHaveBeenCalledTimes(3);
   });
 });

@@ -1,9 +1,8 @@
-import { Route, Switch } from 'react-router-dom';
+import { Route } from 'react-router';
 import * as H from 'history';
 import { Store } from 'redux';
 import { i18n } from 'i18next';
 import { Theme } from '@mui/material';
-import { useMemo } from 'react';
 import { CONFIG } from '@pagopa/selfcare-common-frontend/lib/config/env';
 import { RouteConfig, RoutesObject } from '../routes';
 
@@ -46,21 +45,30 @@ const reduceDecorators = (
     (WrappedComponent: React.ComponentType<any>) => WrappedComponent
   );
 
-export const buildRoutes = (decorators: DashboardDecoratorsType, rs: RoutesObject) =>
-  Object.values(rs).map((route, i) => {
+export const buildRoutes = (
+  decorators: DashboardDecoratorsType,
+  rs: RoutesObject,
+  basePath?: string
+): Array<React.ReactElement> =>
+  Object.values(rs).flatMap((route, i) => {
     const { path, exact, component: Component, subRoutes } = route;
-    const decoratorResult = useMemo(
-      () => (Component ? reduceDecorators(decorators, route) : undefined),
-      []
-    );
-    const WrappedComponent = useMemo(
-      () => (Component && decoratorResult ? decoratorResult(Component) : undefined),
-      []
-    );
-    return (
-      <Route path={path} exact={exact} key={i}>
-        {WrappedComponent && <WrappedComponent />}
-        {subRoutes && <Switch>{buildRoutes(decorators, subRoutes)}</Switch>}
-      </Route>
-    );
+    const WrappedComponent = Component ? reduceDecorators(decorators, route)(Component) : undefined;
+    const relativePath =
+      basePath && path.startsWith(basePath) ? path.slice(basePath.length).replace(/^\//, '') : path;
+    return [
+      ...(WrappedComponent
+        ? [
+            <Route
+              key={`${path}-${i}`}
+              path={
+                exact === false && !relativePath.includes('*')
+                  ? `${relativePath.replace(/\/$/, '')}/*`
+                  : relativePath
+              }
+              element={<WrappedComponent />}
+            />,
+          ]
+        : []),
+      ...(subRoutes ? buildRoutes(decorators, subRoutes, basePath) : []),
+    ];
   });

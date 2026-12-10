@@ -4,7 +4,7 @@ import { grey } from '@mui/material/colors';
 import { PartyAccountItem } from '@pagopa/mui-italia';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Party } from '../../../model/Party';
 import { ENV } from '../../../utils/env';
 import { buildUrlLog } from '../../../utils/helper';
@@ -16,7 +16,7 @@ type AdminPartyInfoProps = {
 
 const AdminPartyInfo = ({ partyDetail }: AdminPartyInfoProps) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
 
   return (
     <>
@@ -36,11 +36,9 @@ const AdminPartyInfo = ({ partyDetail }: AdminPartyInfoProps) => {
         <Button
           variant="outlined"
           onClick={() =>
-            history.push(
-              resolvePathVariables(ENV.DASHBOARD_ROUTES.OVERVIEW, {
+            history(resolvePathVariables(ENV.DASHBOARD_ROUTES.OVERVIEW, {
                 partyId: partyDetail.partyId ?? '',
-              })
-            )
+              }))
           }
           endIcon={<VisibilityIcon />}
           sx={{ flexShrink: 0 }}
