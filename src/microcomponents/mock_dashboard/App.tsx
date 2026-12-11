@@ -9,7 +9,9 @@ import { CONFIG } from '@pagopa/selfcare-common-frontend/lib/config/env';
 import withLogin from '@pagopa/selfcare-common-frontend/lib/decorators/withLogin';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Route, Switch, useHistory, useParams } from 'react-router-dom';
+import { Link, Route, Routes, useParams } from 'react-router';
+import type { History } from 'history';
+import { history as defaultHistory } from '../../utils/history';
 import { Product } from '../../model/Product';
 import { productRoles2ProductRolesList, ProductsRolesMap } from '../../model/ProductRole';
 import { createStore } from '../../redux/store';
@@ -37,12 +39,13 @@ const isKnownToken = (tokenId?: string, request?: unknown): boolean =>
 const App = ({
   AppRouting,
   store,
+  history = defaultHistory,
 }: {
   AppRouting: (props: DashboardMicrofrontendPageProps) => Array<React.ReactNode>;
   store: ReturnType<typeof createStore>;
+  history?: History;
 }) => {
   const { tokenId } = useParams<UrlParams>();
-  const history = useHistory();
   const theme = useTheme();
   const { i18n } = useTranslation();
 
@@ -134,7 +137,7 @@ const App = ({
             display="flex"
             pb={onboardingRequest?.status === 'TOBEVALIDATED' ? 14 : 18}
           >
-            <Switch>
+            <Routes>
               {AppRouting({
                 history,
                 store,
@@ -143,14 +146,17 @@ const App = ({
                 decorators,
                 CONFIG,
               })}
-              <Route path="*">
-                <Box>
+              <Route
+                path="*"
+                element={
+                  <Box>
                   DASHBOARD
                   <br />
                   <Box>{availableRoutesBody}</Box>
-                </Box>
-              </Route>
-            </Switch>
+                  </Box>
+                }
+              />
+            </Routes>
           </Grid>
         </Grid>
       </Layout>

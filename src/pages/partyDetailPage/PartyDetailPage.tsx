@@ -15,7 +15,7 @@ import NavigationBar, {
 import { setProductPermissions } from '@pagopa/selfcare-common-frontend/lib/redux/slices/permissionsSlice';
 import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import BackofficeNotIntegratedModal from '../../components/BackofficeNotIntegratedModal';
 import GenericEnvProductModal from '../../components/GenericEnvProductModal';
 import SessionModalInteropProduct from '../../components/SessionModalInteropProduct';
@@ -35,7 +35,7 @@ const PartyDetailPage = () => {
   >(null);
   const [partyDetail, setPartyDetail] = useState<Party | null>(null);
 
-  const history = useHistory();
+  const history = useNavigate();
   const dispatch = useAppDispatch();
   const uniqueRoles = useAppSelector((s: any) => s.adminRoles?.uniqueRoles ?? []);
   const addError = useErrorDispatcher();
@@ -93,7 +93,7 @@ const PartyDetailPage = () => {
   }, [partyId]);
 
   const goBack = () => {
-    history.goBack();
+    void history(-1);
   };
 
   const innerPaths: Array<NavigationPath> = [];

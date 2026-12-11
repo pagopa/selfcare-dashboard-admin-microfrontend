@@ -233,7 +233,7 @@ describe('DashboardRequest — GPU institutionType', () => {
 });
 
 describe('DashboardRequest — goBack navigation', () => {
-  test('calls history.goBack() when fromDashboard state is true', async () => {
+  test('navigates back when fromDashboard state is true', async () => {
     setPathname(completedRequest.tokenId);
     fetchSpy.mockResolvedValueOnce(completedRequest);
 
@@ -244,10 +244,10 @@ describe('DashboardRequest — goBack navigation', () => {
     await waitFor(() => screen.getByText(/Dettaglio adesione/i));
 
     const backBtn = screen.getByText('Indietro');
-    const goBackSpy = vi.spyOn(history, 'goBack');
+    const goSpy = vi.spyOn(history, 'go');
     fireEvent.click(backBtn);
 
-    expect(goBackSpy).toHaveBeenCalled();
+    expect(goSpy).toHaveBeenCalledWith(-1);
   });
 
   test('navigates to admin onboardings route when fromDashboard state is false', async () => {

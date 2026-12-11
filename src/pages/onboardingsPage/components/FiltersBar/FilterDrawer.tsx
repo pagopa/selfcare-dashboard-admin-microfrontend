@@ -27,7 +27,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/it';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router';
 import { Product } from '../../../../model/Product';
 import { DateFilterField } from './DateFilterField';
 import { getFiltersConfig } from './filtersConfig';
@@ -46,7 +46,7 @@ type Props = {
 
 export const FilterDrawer = ({ products }: Props) => {
   const location = useLocation();
-  const history = useHistory();
+  const history = useNavigate();
   const { t } = useTranslation();
   const filtersConfig = getFiltersConfig(t, products);
 
@@ -81,7 +81,7 @@ export const FilterDrawer = ({ products }: Props) => {
     const isSame = JSON.stringify(current) === JSON.stringify(filtersToApply);
 
     if (!isSame) {
-      history.push({
+      void history({
         pathname: location.pathname,
         search: query,
       });
@@ -106,7 +106,7 @@ export const FilterDrawer = ({ products }: Props) => {
 
     setDraftFilters(empty);
 
-    history.push({
+    void history({
       pathname: location.pathname,
       search: '',
     });

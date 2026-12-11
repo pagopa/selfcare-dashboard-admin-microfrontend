@@ -6,7 +6,7 @@ import { Actions } from '@pagopa/selfcare-common-frontend/lib/utils/constants';
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
 import { storageUserOps } from '@pagopa/selfcare-common-frontend/lib/utils/storage';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ProductOnBoardingStatusEnum } from '../../../api/generated/b4f-dashboard/OnboardedProductResource';
 import { SubProductResource } from '../../../api/generated/b4f-dashboard/SubProductResource';
 import ProductAvatarCell from '../../../components/ProductAvatarCell';
@@ -38,7 +38,7 @@ const PartyProductRow: React.FC<PartyProductRowProps> = ({
   onBackofficeNotIntegrated,
 }) => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const history = useNavigate();
 
   const canAccessBackofficeAdmin = hasPermission(
     onboardedProduct.productId || '',
@@ -69,12 +69,9 @@ const PartyProductRow: React.FC<PartyProductRowProps> = ({
   };
 
   const handleAccountPageClick = () => {
-    history.push(
-      resolvePathVariables(ENV.ROUTES.ADMIN_REQUEST_DETAIL, {
+    void history(resolvePathVariables(ENV.ROUTES.ADMIN_REQUEST_DETAIL, {
         tokenId: onboardedProduct.tokenId || '',
-      }),
-      { fromDashboard: true }
-    );
+      }), { state: { fromDashboard: true } });
   };
 
   return (

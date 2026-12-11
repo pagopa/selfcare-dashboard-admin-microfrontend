@@ -1,5 +1,5 @@
 import { resolvePathVariables } from '@pagopa/selfcare-common-frontend/lib/utils/routes-utils';
-import { Redirect, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router';
 import AdminPage from './pages/adminPage/AdminPage';
 import DashboardRequest from './pages/dashboardRequest/DashboardRequest';
 import OnboardingsPage from './pages/onboardingsPage/OnboardingsPage';
@@ -23,9 +23,13 @@ const buildRedirectToBasePath = (basePath: string): RoutesObject => ({
     path: `${basePath}/*`,
     component: (): React.FunctionComponentElement<any> => {
       // eslint-disable-next-line react-hooks/rules-of-hooks
-      const pathVariables: { [key: string]: string } = useParams();
+      const pathVariables = Object.entries(useParams()).reduce<Record<string, string>>(
+        (variables, [key, value]) =>
+          value === undefined ? variables : { ...variables, [key]: value },
+        {}
+      );
       const effectiveBasePath = resolvePathVariables(basePath, pathVariables);
-      return <Redirect to={`${effectiveBasePath || basePath}`} />;
+      return <Navigate to={`${effectiveBasePath || basePath}`} replace />;
     },
   },
 });
@@ -38,7 +42,7 @@ export const DASHBOARD_ADMIN_ROUTES: RoutesObject = {
       DEFAULT_REDIRECT: {
         path: ENV.ROUTES.ADMIN,
         exact: true,
-        component: () => <Redirect to={ENV.ROUTES.ADMIN_SEARCH} />,
+        component: () => <Navigate to={ENV.ROUTES.ADMIN_SEARCH} replace />,
       },
       DASHBOARD_ADMIN_SEARCH: {
         path: `${ENV.ROUTES.ADMIN_SEARCH}`,

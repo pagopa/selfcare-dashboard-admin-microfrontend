@@ -5,13 +5,15 @@ import { CONFIG } from '@pagopa/selfcare-common-frontend/lib/config/env';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
-import { BrowserRouter, Redirect, Route, Switch } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router';
 import '../../locale';
 import AdminPage from '../../pages/adminPage/AdminPage';
 import OnboardingsPage from '../../pages/onboardingsPage/OnboardingsPage';
 import { store } from '../../redux/store';
 import { MOCK_USER } from '../../utils/constants';
 import { ENV } from '../../utils/env';
+import HistoryRouter from '../../utils/HistoryRouter';
+import { history } from '../../utils/history';
 import App from './App';
 import './index.css';
 
@@ -38,27 +40,20 @@ const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
   <React.StrictMode>
     <Provider store={store}>
-      <BrowserRouter>
+      <HistoryRouter history={history} store={store}>
         <ThemeProvider theme={theme}>
           <CssBaseline />
-          <Switch>
-            <Route path={ENV.ROUTES.ADMIN_SEARCH} exact={true}>
-              <AdminPage />
-            </Route>
-            <Route path={ENV.ROUTES.ADMIN_ONBOARDINGS} exact={true}>
-              <OnboardingsPage />
-            </Route>
-            <Route path={ENV.ROUTES.ADMIN_REQUEST_DETAIL} exact={false}>
-              <App AppRouting={(window as any).AppRouting} store={store} />
-            </Route>
-            <Route path="*">
-              <Redirect
-                to={ENV.ROUTES.ADMIN_SEARCH}
-              />
-            </Route>
-          </Switch>
+          <Routes>
+            <Route path={ENV.ROUTES.ADMIN_SEARCH} element={<AdminPage />} />
+            <Route path={ENV.ROUTES.ADMIN_ONBOARDINGS} element={<OnboardingsPage />} />
+            <Route
+              path={`${ENV.ROUTES.ADMIN_REQUEST_DETAIL}/*`}
+              element={<App AppRouting={(window as any).AppRouting} store={store} />}
+            />
+            <Route path="*" element={<Navigate to={ENV.ROUTES.ADMIN_SEARCH} replace />} />
+          </Routes>
         </ThemeProvider>
-      </BrowserRouter>
+      </HistoryRouter>
     </Provider>
   </React.StrictMode>
 );

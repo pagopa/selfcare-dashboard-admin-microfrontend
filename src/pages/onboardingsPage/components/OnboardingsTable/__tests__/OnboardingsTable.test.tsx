@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
-import { Router } from 'react-router-dom';
+import Router from '../../../../../utils/HistoryRouter';
 import { Provider } from 'react-redux';
 import { store } from '../../../../../redux/store';
 import { OnboardingsTable } from '../OnboardingsTable';
@@ -184,10 +184,13 @@ describe('tableColumns rendering logic', () => {
 
   test('renderActionCell should render button', () => {
     const actionColumn = realColumns.find((c) => c.field === 'actions');
+    const history = createMemoryHistory();
     const { getByRole } = render(
-      <Provider store={store}>
-        <>{actionColumn?.renderCell!({ row: { status: 'COMPLETED', productId: 'prod-1' } } as any)}</>
-      </Provider>
+      <Router history={history}>
+        <Provider store={store}>
+          <>{actionColumn?.renderCell!({ row: { status: 'COMPLETED', productId: 'prod-1' } } as any)}</>
+        </Provider>
+      </Router>
     );
     expect(getByRole('button', { name: /back office/i })).toBeInTheDocument();
   });
